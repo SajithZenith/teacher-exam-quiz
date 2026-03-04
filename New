@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Exam Online Quiz – General Knowledge</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@400;600;800&family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Zenith Graphic Brand Styling */
+        :root {
+            --bg-dark: #121212;
+            --bg-card: #1e1e1e;
+            --accent-blue: #3b82f6;
+            --accent-hover: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --correct-green: #10b981;
+            --wrong-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Abhaya Libre', serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            margin: 40px auto;
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            font-family: 'Montserrat', sans-serif;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--accent-blue);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+        }
+
+        /* Screens */
+        #start-screen, #quiz-screen, #result-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        #start-screen.active, #quiz-screen.active, #result-screen.active {
+            display: flex;
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-family: 'Abhaya Libre', serif;
+            font-weight: 800;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background-color: #475569;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Quiz Header */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .timer {
+            color: var(--wrong-red);
+            font-weight: 800;
+        }
+
+        /* Question Area */
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 25px;
+            width: 100%;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background-color: #262626;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: var(--accent-blue);
+            background-color: #1e293b;
+        }
+
+        .option.correct {
+            background-color: var(--correct-green) !important;
+            border-color: var(--correct-green) !important;
+            color: white;
+        }
+
+        .option.wrong {
+            background-color: var(--wrong-red) !important;
+            border-color: var(--wrong-red) !important;
+            color: white;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        /* Results Screen */
+        .score-display {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            margin: 20px 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .result-message {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .share-text {
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        /* Footer */
+        .zenith-footer {
+            text-align: center;
+            padding: 20px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 8pt;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            margin-top: auto;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.4rem; }
+            .question-text { font-size: 1.3rem; }
+            .option { font-size: 1.1rem; padding: 12px 15px; }
+            .container { padding: 20px; width: 95%; margin: 20px auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="active">
+            <h1>Teacher Exam Mock Quiz</h1>
+            <div class="subtitle">අධ්‍යාපන විෂය පථය පිළිබඳ සාමාන්‍ය දැනීම</div>
+            <img src="https://cdn-icons-png.flaticon.com/512/3413/3413535.png" alt="Quiz Icon" style="width: 120px; margin: 20px 0; filter: drop-shadow(0 0 10px rgba(59,130,246,0.5));">
+            <p style="font-size: 1.2rem; text-align: center; max-width: 600px;">
+                මෙම අත්හදා බැලීමේ ප්‍රශ්න පත්‍රය සඳහා ප්‍රශ්න 25ක් ඇතුළත් වේ. ඔබට ඒ සඳහා <strong>විනාඩි 20ක</strong> කාලයක් හිමිවේ. ඔබගේ දැනුම පරීක්ෂා කර බැලීමට දැන්ම ආරම්භ කරන්න.
+            </p>
+            <button class="btn" onclick="startQuiz()">Start Quiz (ආරම්භ කරන්න)</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen">
+            <div class="quiz-header">
+                <div id="question-counter">Question: 1/25</div>
+                <div class="timer" id="timer">Time: 20:00</div>
+            </div>
+            
+            <div class="question-text" id="question-text">
+                ප්‍රශ්නය මෙහි දිස්වනු ඇත...
+            </div>
+            
+            <div class="options-container" id="options-container">
+                <!-- Options will be generated here -->
+            </div>
+
+            <button class="btn" id="next-btn" style="display: none; align-self: flex-end;" onclick="nextQuestion()">Next Question ❯</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen">
+            <h1>Quiz Completed!</h1>
+            <div class="subtitle">ඔබගේ ප්‍රතිඵලය මෙන්න</div>
+            
+            <div class="score-display" id="score-display">0/25</div>
+            
+            <div class="result-message" id="result-message">
+                විශිෂ්ටයි! ඔබ සාර්ථකව විභාගය අවසන් කළා.
+            </div>
+
+            <p class="share-text">Share your score with friends on Facebook!</p>
+            <button class="btn" onclick="shareOnFacebook()" style="background-color: #1877f2;">Share on Facebook</button>
+            <button class="btn" onclick="location.reload()" style="background-color: #475569; margin-top: 10px;">Try Again</button>
+        </div>
+
+    </div>
+
+    <!-- Brand Footer -->
+    <div class="zenith-footer">Zenith Graphic | 2026-03-04 | 078 1750186</div>
+
+    <script>
+        // Quiz Data - 25 High Quality Sinhala MCQs
+        const quizData = [
+            {
+                q: "01. ශ්‍රී ලංකාවේ ප්‍රථම අධ්‍යාපන අමාත්‍යවරයා ලෙස පත් වූයේ කවුරුන්ද?",
+                options: ["A) ඩබ්ලිව්.ඒ. ද සිල්වා", "B) ඩී.එස්. සේනානායක", "C) සී.ඩබ්ලිව්.ඩබ්ලිව්. කන්නන්ගර", "D) ඊ.ඩබ්ලිව්. අදිකාරම්"],
+                answer: 2
+            },
+            {
+                q: "02. ශ්‍රී ලංකාවේ නිදහස් අධ්‍යාපන පනත නිල වශයෙන් ක්‍රියාත්මක කළ වර්ෂය කුමක්ද?",
+                options: ["A) 1939", "B) 1943", "C) 1945", "D) 1948"],
+                answer: 2
+            },
+            {
+                q: "03. 1869 දී 'පොදු ඉගැන්වීම් දෙපාර්තමේන්තුව' පිහිටුවීමට පාදක වූ වාර්තාව කුමක්ද?",
+                options: ["A) කෝල්බෲක් වාර්තාව", "B) මෝර්ගන් කමිටු වාර්තාව", "C) මැකලම් වාර්තාව", "D) ඩොනමෝර් වාර්තාව"],
+                answer: 1
+            },
+            {
+                q: "04. 1972 අධ්‍යාපන ප්‍රතිසංස්කරණ මගින් සාමාන්‍ය පෙළ විභාගය වෙනුවට හඳුන්වා දුන් විභාගය කුමක්ද?",
+                options: ["A) SSC", "B) NCGE", "C) HNCE", "D) JSO"],
+                answer: 1
+            },
+            {
+                q: "05. ජාතික අධ්‍යාපන ප්‍රතිපත්ති සම්පාදනය කර ජනාධිපතිවරයාට නිර්දේශ කරන ඉහළම ආයතනය කුමක්ද?",
+                options: ["A) ජාතික අධ්‍යාපන කොමිෂන් සභාව (NEC)", "B) ජාතික අධ්‍යාපන ආයතනය (NIE)", "C) අධ්‍යාපන අමාත්‍යාංශය (MoE)", "D) විශ්වවිද්‍යාල ප්‍රතිපාදන කොමිෂන් සභාව (UGC)"],
+                answer: 0
+            },
+            {
+                q: "06. ජාතික අධ්‍යාපන ආයතනය (NIE) පිහිටා ඇත්තේ කුමන ප්‍රදේශයේද?",
+                options: ["A) ඉසුරුපාය, බත්තරමුල්ල", "B) පැලවත්ත, බත්තරමුල්ල", "C) මහරගම", "D) කොළඹ 07"],
+                answer: 2
+            },
+            {
+                q: "07. ශ්‍රී ලංකා විභාග දෙපාර්තමේන්තුවේ ප්‍රධාන විධායක නිලධාරියා හැඳින්වෙන්නේ කවර නමකින්ද?",
+                options: ["A) අධ්‍යාපන අධ්‍යක්ෂ ජනරාල්", "B) විභාග පාලක", "C) විභාග කොමසාරිස් ජනරාල්", "D) අධ්‍යාපන ලේකම්"],
+                answer: 2
+            },
+            {
+                q: "08. රජය මගින් පාසල් සිසුන්ට නොමිලේ පෙළපොත් ලබා දීම ආරම්භ කළ වර්ෂය කුමක්ද?",
+                options: ["A) 1972", "B) 1980", "C) 1993", "D) 1997"],
+                answer: 1
+            },
+            {
+                q: "09. පළාත් සභා වෙත පාසල් පරිපාලන බලතල පැවරුණේ කුමන ආණ්ඩුක්‍රම ව්‍යවස්ථා සංශෝධනය හරහාද?",
+                options: ["A) 13 වන සංශෝධනය", "B) 17 වන සංශෝධනය", "C) 19 වන සංශෝධනය", "D) 20 වන සංශෝධනය"],
+                answer: 0
+            },
+            {
+                q: "10. 1AB වර්ගයේ පාසලක ප්‍රධාන ලක්ෂණය කුමක්ද?",
+                options: ["A) කලා සහ වාණිජ අංශ පමණක් ඇති පාසල්", "B) උසස් පෙළ විද්‍යා අංශය ඇතුළු සියලුම විෂය ධාරා ඇති පාසල්", "C) සාමාන්‍ය පෙළ දක්වා පමණක් ඇති පාසල්", "D) ජාතික පාසල් පමණි"],
+                answer: 1
+            },
+            {
+                q: "11. ශ්‍රී ලංකා ගුරු සේවය (SLTS) නිල වශයෙන් ස්ථාපිත කළ වර්ෂය කුමක්ද?",
+                options: ["A) 1985", "B) 1990", "C) 1994", "D) 1998"],
+                answer: 2
+            },
+            {
+                q: "12. ජාතික පාසල් පාලනය සෘජුවම අයත් වන්නේ කුමන ආයතනයකටද?",
+                options: ["A) පළාත් අධ්‍යාපන දෙපාර්තමේන්තුවට", "B) කලාප අධ්‍යාපන කාර්යාලයට", "C) ජාතික අධ්‍යාපන කොමිසමට", "D) මධ්‍යම රජයේ අධ්‍යාපන අමාත්‍යාංශයට"],
+                answer: 3
+            },
+            {
+                q: "13. නිපුණතා පාදක විෂය මාලාව (Competency-Based) ශ්‍රී ලංකාවට ප්‍රථම වරට හඳුන්වා දුන් වර්ෂය කුමක්ද?",
+                options: ["A) 1997", "B) 2003", "C) 2007", "D) 2013"],
+                answer: 2
+            },
+            {
+                q: "14. ගුරුවරයෙකුට ලබාගත හැකි ඉහළම පරිපාලන සේවාව කුමක්ද?",
+                options: ["A) ශ්‍රී ලංකා විදුහල්පති සේවය (SLPS)", "B) ශ්‍රී ලංකා අධ්‍යාපන පරිපාලන සේවය (SLEAS)", "C) SLTS 1 පන්තිය", "D) ගුරු උපදේශක සේවය"],
+                answer: 1
+            },
+            {
+                q: "15. විශ්වවිද්‍යාල සඳහා සිසුන් ඇතුළත් කරගැනීමේදී Z-අගය (Z-Score) ක්‍රමය හඳුන්වා දුන් වර්ෂය කුමක්ද?",
+                options: ["A) 1998", "B) 2000", "C) 2001", "D) 2005"],
+                answer: 2
+            },
+            {
+                q: "16. බෞද්ධ පාසල් ජාලයක් බිහි කරමින් බෞද්ධ අධ්‍යාපනයට නව පණක් දුන් ජාත්‍යන්තර පුරෝගාමියා කවුද?",
+                options: ["A) අනගාරික ධර්මපාල තුමා", "B) කර්නල් හෙන්රි ස්ටීල් ඕල්කට් තුමා", "C) එෆ්.එල්. වුඩ්වර්ඩ් මහතා", "D) ආරුමුක නාවලර් තුමා"],
+                answer: 1
+            },
+            {
+                q: "17. ශ්‍රී ලංකාවේ ප්‍රථම ජාතික විශ්වවිද්‍යාලය කුමක්ද?",
+                options: ["A) කොළඹ විශ්වවිද්‍යාලය", "B) පේරාදෙණිය විශ්වවිද්‍යාලය", "C) ලංකා විශ්වවිද්‍යාලය (1942)", "D) විද්‍යෝදය විශ්වවිද්‍යාලය"],
+                answer: 2
+            },
+            {
+                q: "18. වෘත්තීය සහ තෘතීයික අධ්‍යාපන ආයතන ලියාපදිංචිය සහ ප්‍රමිතිය නියාමනය කරන ඉහළම ආයතනය කුමක්ද?",
+                options: ["A) NAITA", "B) VTA", "C) TVEC", "D) UGC"],
+                answer: 2
+            },
+            {
+                q: "19. ළමා සංවර්ධනයේ 'සමීපස්ථ සංවර්ධන කලාපය' (ZPD) යන සංකල්පය ඉදිරිපත් කළ මනෝවිද්‍යාඥයා කවුද?",
+                options: ["A) ජීන් පියාජේ", "B) ලෙව් වයිගොට්ස්කි", "C) බී.එෆ්. ස්කිනර්", "D) ඉවාන් පැව්ලෝව්"],
+                answer: 1
+            },
+            {
+                q: "20. ශ්‍රී ලංකා ජාතික අධ්‍යාපන විද්‍යාපීඨ (NCoE) ක්‍රමය ආරම්භ කරන ලද්දේ කුමන වර්ෂයේදීද?",
+                options: ["A) 1980", "B) 1985", "C) 1994", "D) 1997"],
+                answer: 1
+            },
+            {
+                q: "21. 'මානව අවශ්‍යතා ධූරාවලිය' (Hierarchy of Needs) න්‍යාය ඉදිරිපත් කළ මනෝවිද්‍යාඥයා කවුද?",
+                options: ["A) කාල් රොජර්ස්", "B) ඒබ්‍රහම් මැස්ලෝ", "C) එරික් එරික්සන්", "D) සිග්මන්ඩ් ෆ්‍රොයිඩ්"],
+                answer: 1
+            },
+            {
+                q: "22. විශේෂ අවශ්‍යතා සහිත දරුවන් සාමාන්‍ය දරුවන් සමඟ එකම පන්තිකාමරයක ඉගෙනීම හැඳින්වෙන්නේ කුමන නමකින්ද?",
+                options: ["A) දුරස්ථ අධ්‍යාපනය", "B) අන්තර්ගත/සර්වග්‍රාහී අධ්‍යාපනය (Inclusive)", "C) විකල්ප අධ්‍යාපනය", "D) වෘත්තීය අධ්‍යාපනය"],
+                answer: 1
+            },
+            {
+                q: "23. 21 වන සියවසේ කුසලතා (4Cs) සඳහා අයත් නොවන කුසලතාව කුමක්ද?",
+                options: ["A) විචාරාත්මක චින්තනය (Critical Thinking)", "B) සහයෝගීතාව (Collaboration)", "C) කටපාඩම් කිරීමේ හැකියාව (Cramming)", "D) නිර්මාණශීලිත්වය (Creativity)"],
+                answer: 2
+            },
+            {
+                q: "24. නූතන අධ්‍යාපනයට අනුව පන්තිකාමරයේදී ගුරුවරයෙකුගේ ප්‍රධානතම කාර්යභාරය වන්නේ කුමක්ද?",
+                options: ["A) තොරතුරු ලබා දෙන්නා", "B) විනය පාලකයා", "C) ඉගෙනුම් පහසුකාරකයා (Facilitator)", "D) දේශකයා"],
+                answer: 2
+            },
+            {
+                q: "25. පාසල් සිසුන් සඳහා නොමිලේ නිල ඇඳුම් ලබා දීම ආරම්භ කළ වර්ෂය කුමක්ද?",
+                options: ["A) 1980", "B) 1989", "C) 1993", "D) 2001"],
+                answer: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let timeLeft = 20 * 60; // 20 minutes in seconds
+        let timerInterval;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionCounter = document.getElementById('question-counter');
+        const timerDisplay = document.getElementById('timer');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreDisplay = document.getElementById('score-display');
+        const resultMessage = document.getElementById('result-message');
+
+        function startQuiz() {
+            startScreen.classList.remove('active');
+            quizScreen.classList.add('active');
+            startTimer();
+            loadQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `Time: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if(timeLeft < 60) {
+                timerDisplay.style.color = "#ef4444"; // Red when less than 1 min
+                timerDisplay.style.animation = "blink 1s infinite";
+            }
+        }
+
+        function loadQuestion() {
+            const currentQ = quizData[currentQuestion];
+            questionCounter.textContent = `Question: ${currentQuestion + 1}/${quizData.length}`;
+            questionText.textContent = currentQ.q;
+            optionsContainer.innerHTML = '';
+            nextBtn.style.display = 'none';
+
+            currentQ.options.forEach((option, index) => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'option';
+                optDiv.innerHTML = option;
+                optDiv.onclick = () => selectOption(index, optDiv);
+                optionsContainer.appendChild(optDiv);
+            });
+        }
+
+        function selectOption(selectedIndex, selectedDiv) {
+            const currentQ = quizData[currentQuestion];
+            const allOptions = optionsContainer.children;
+
+            // Disable all options
+            for (let i = 0; i < allOptions.length; i++) {
+                allOptions[i].classList.add('disabled');
+                allOptions[i].onclick = null; // Remove listener
+                
+                // Highlight correct answer anyway
+                if (i === currentQ.answer) {
+                    allOptions[i].classList.add('correct');
+                }
+            }
+
+            // Check if selected is wrong, highlight it red
+            if (selectedIndex === currentQ.answer) {
+                score++;
+            } else {
+                selectedDiv.classList.add('wrong');
+            }
+
+            nextBtn.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        function endQuiz() {
+            clearInterval(timerInterval);
+            quizScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+            
+            scoreDisplay.textContent = `${score}/${quizData.length}`;
+            
+            let message = "";
+            let percentage = (score / quizData.length) * 100;
+            if (percentage >= 80) {
+                message = "විශිෂ්ටයි! ඔබ විභාගයට ඉතා හොඳින් සූදානම් වී ඇත.";
+            } else if (percentage >= 50) {
+                message = "හොඳයි! නමුත් තවත් පුහුණු වීම වැදගත් වේ.";
+            } else {
+                message = "ඔබ මෙම විෂය කොටස් නැවත හොඳින් අධ්‍යයනය කළ යුතුය.";
+            }
+            resultMessage.textContent = message;
+        }
+
+        function shareOnFacebook() {
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent(`මම ගුරු විභාග අත්හදා බැලීමේ ප්‍රශ්න පත්‍රයෙන් ලකුණු ${score}/${quizData.length} ක් ලබාගත්තා! ඔයත් ට්‍රයි කරලා බලන්න.`);
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}&quote=${text}`, '_blank');
+        }
+    </script>
+</body>
+</html>
